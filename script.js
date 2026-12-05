@@ -2,6 +2,7 @@ const testWrapper = document.querySelector(".test-wrapper"); // points to the di
 const testArea = document.querySelector("#test-area"); // points to the textbox
 const originText = document.querySelector("#origin-text p"); // points to the element that holds the text they are supposed to look at and match when typing -- had to get rid of .innerHTML here for the shuffle
 const resetButton = document.querySelector("#reset"); // points to the reset button so we can give it functionality 
+const wpmDisplay = document.querySelector("#wpm"); // points to the wpm paragraph in the HTML
 const theTimer = document.querySelector(".timer"); // points to timer "00:00:00" text currently in HTML
 
 var startTime = 0; // start time of timer
@@ -16,7 +17,7 @@ const fiveTextParagraphs = [
     "Shen Qingqiu was an easy going person... since he\'d already kicked the bucket in his orginal world, he figured he might as well try making it work here. He\'d arrived in a cultivation setting, received a body with decent martial ability and swordsmanship for free, and was also part of a famous righteous sect. If he wanted to stand out, he could stand out, and if he wanted to lie low, he could hole up on Cang Qiong Mountain Sect's Qing Jing Peak and be a recluse. What was there to complain about? - Scum Villain's Self-Saving System by Mo Xiang Tong Xiu, vol 1 chapter 1, page 25, 2014",
     "\"Rejoice, Wei Wuxian is dead!\" It hadn\'t been a day since the Siege of the Burial Mounds, and the news had already flown accross the entire cultivation world as if it had sprouted wings. The speed was only comparable to how fast the flames of war had spread back then, if not faster. Suddenly everyone, whether they were prominant clans or rogue cultivators, was discussing this operation of vanquishment that had been led by the four great clans and attended by hundreds of sects both big and small. \"Fantastic, fantastic indeed! Who was the hero who killed the Yiling Patriarch?\" \"Who else could it be? Ain\'t it his shidi, the little sect leader Jiang Cheng? The four major clans fronted the attack: the Jiang Clan of Yunmeng, the Jin Clan of Lanling, the Lan Clan of Gusu, and the Nie Clan of Qinghe.\" - GrandMaster of Demonic Cultivation by Mo Xiang Tong Xiu, vol 1 chapter 1, Page 1, 2015",
     "No one in the SPIRITUAL communication array paid any attention to Xie Lian\'s urgent announcement. The chatter in the general array was deafening-it seemed something huge had happened. - Heaven Official\'s Blessing by Mo Xiang Tong Xiu, vol 5 chapter 73, page 1, 2017",
-    "Sally sold sea shells by the sea shore and Peter Piper picked a peck of pickled peppers, but this text is a little difficult to type. Which witch is which? if you don\'t know which it\'s best to quit while you\'re ahead. But quit, quite, and quiet are all very similar too. Well, that\'s it."
+    "Sally sold sea shells by the sea shore and Peter Piper picked a peck of pickled peppers, but this text is a little difficult to type. Which witch is which? If you don\'t know which it\'s best to quit while you\'re ahead. But quit, quite, and quiet are all very similar too. Well, that\'s it."
 ]; // array of 5 text paragraphs that we will cycle through for the user to copy and type out
 
 let originTexts = originText.innerHTML; // variable that can change so we can change the texts around -- with an s at end because plural now
@@ -48,6 +49,12 @@ function runTimer() { // actual running / updating of the timer
     let hundredths =  Math.floor((elapsedTime % 1000) / 10); // using mod (%) to get the ms remainder from the above seconds, then dividing by 10 to get what the hundredths of a second are instead of leaving it in ms, floor again drops decimal
 
     theTimer.innerHTML = leadingZero(minutes) + ":" + leadingZero(seconds) + ":" + leadingZero(hundredths); // changing the text using the above variables, the 00:00:00 as time goes up on timer
+
+    let totalSeconds = elapsedTime / 1000; // find the total amount of seconds since elapsed time began
+    if(totalSeconds > 0) { // if the total amount of seconds is greater than 0, it means you've been typing, so...
+        let wpm = Math.round((testArea.value.length / 5) / (totalSeconds / 60)); // because we want words per minute, divide each length entered by 5 (appearently 5 characters is seen as the standard amount for 1 word), then divide that by seconds divided by 60 to get 1 min, which gives words per min
+        wpmDisplay.innerHTML = wpm; // wpm display changes as typing happens
+    }
 }
 
 // Match the text entered with the provided text on the page:
@@ -59,6 +66,11 @@ function matchText() {
         clearInterval(timerId); // clear it because done
         testWrapper.style.borderColor = "green"; // change the border to green because you won
         testArea.disabled = true; // user can no longer type in the textbox / testArea after winning
+        
+        let finalSeconds = elapsedTime / 1000; // again finding total seconds in the elapsed time
+        let finalWpm = finalSeconds > 0 ? Math.round((textEntered.length / 5) / (finalSeconds / 60)) : 0; // the final wpm if finalSeconds is greater than 0 is calculated same as before, if it is 0, then the answer is 0
+        wpmDisplay.innerHTML = finalWpm; // updated wpm display for the final time
+
     } else { // not done yet or failed / failing -- could have made this an else-if and else instead
         if(textEntered == spellCheckAndMatch) { // if the text entered matches the originText so far
             testWrapper.style.borderColor = "blue"; // as typing, if correct so far, border color will be blue
@@ -86,6 +98,8 @@ function reset() {
     startTime = 0; // setting startTime back to 0 = nothing started
     elapsedTime = 0; // setting the amount of time that has passed back to 0 = no timer has been counting
     timerRunning = false; // the timer is no longer / not runnning
+
+    wpmDisplay.innerHTML = "0"; // reset wpm display back to 0
 
     testArea.value = ""; // clear out the textbox, length is now = 0
     testArea.disabled = false; // unlocks textbox / testArea so user can start typing again to start again
