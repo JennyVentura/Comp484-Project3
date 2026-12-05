@@ -5,6 +5,7 @@ const resetButton = document.querySelector("#reset"); // points to the reset but
 const wpmDisplay = document.querySelector("#wpm"); // points to the wpm paragraph in the HTML
 const errorDisplay = document.querySelector("#errors"); // points to the error display in the HTML
 const theTimer = document.querySelector(".timer"); // points to timer "00:00:00" text currently in HTML
+const highScores = document.querySelector("#high-scores"); // points to the high scores display in the HTML
 
 var startTime = 0; // start time of timer
 var elapsedTime = 0; // how much time has passed
@@ -34,6 +35,28 @@ function shuffleTexts() {
     originText.innerHTML = originTexts; // changing the text to the selected paragraph
 }
 
+// Show top 3 scores from LocalStorage
+function displayHighScores() {
+    let scores = JSON.parse(localStorage.getItem("typingHighScores")) || []; // reads through and finds the top 3 high scores in the LocalStorage or gets set to empty if there is none (if you haven't started yet)
+    highScores.innerHTML = ""; // change display to nothing / clear old tags so no duplicates
+
+    scores.forEach(function(score) { // loops through for each of the saved scores
+        let li = document.createElement("li"); // create a <li> tag / element
+        li.textContent = `${score.display} (${score.wpm} WPM)`; // puts a score into the <li> element
+        highScores.appendChild(li); // puts the finished <li> element into the <ol> element
+    });
+}
+
+function saveHighScore(timeMs, timerTime, finalWpm) { // called from win case
+    let savedScores = JSON.parse(localStorage.getItem("typingHighScores")) || []; // checks browser storage for saved high scores or sets = to empty, using JSON to convert any strings back into array
+    savedScores.push({ timeMs: timeMs, display: timerTime, wpm: finalWpm }); // adds a new score to the array
+
+    savedScores.sort((a, b) => a.timeMs - b.timeMs); // sorts array from fastest to slowest
+    savedScores = savedScores.slice(0, 3); // array gets cut down to the indices, but only top 3
+
+    localStorage.setItem("typingHighScores", JSON.stringify(savedScores)); // converts array back into Strings for LocalStorage 
+    displayHighScores(); // calls displayHighScores() function to put the high scores into the ordered lists
+}
 
 // Add leading zero to numbers 9 or below (purely for aesthetics):
 function leadingZero(time) { // takes in an input; this whole function is so that if you have numbers below 10, they will still come out as 2 digits, so 01, 02, ..., 09
@@ -73,6 +96,8 @@ function matchText() {
         let finalSeconds = elapsedTime / 1000; // again finding total seconds in the elapsed time
         let finalWpm = finalSeconds > 0 ? Math.round((textEntered.length / 5) / (finalSeconds / 60)) : 0; // the final wpm if finalSeconds is greater than 0 is calculated same as before, if it is 0, then the answer is 0
         wpmDisplay.innerHTML = finalWpm; // updated wpm display for the final time
+
+        saveHighScore(elapsedTime, theTimer.innerHTML, finalWpm); // calls saveHighScore() function using these arguments since you won
 
     } else { // not done yet or failed / failing -- could have made this an else-if and else instead
         if(textEntered == spellCheckAndMatch) { // if the text entered matches the originText so far
@@ -123,6 +148,7 @@ function reset() {
 }
 
 shuffleTexts(); // so that when they first click on site or refresh, it won't always start with the same paragraph
+displayHighScores(); // initialized / called here so it will display the high scores
 
 // Event listeners for keyboard input and the reset button:
 testArea.addEventListener("input", startTimer); // starts startTimer() when something actually enters the box

@@ -186,3 +186,7 @@ body {
     color: white;
     background-color: #E95D0F;
 }
+
+.top-three-scores h2 {
+    text-align: center;
+}
