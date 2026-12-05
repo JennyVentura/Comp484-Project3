@@ -1,12 +1,12 @@
-const testWrapper = document.querySelector(".test-wrapper");
-const testArea = document.querySelector("#test-area");
-const originText = document.querySelector("#origin-text p").innerHTML;
-const resetButton = document.querySelector("#reset");
-const theTimer = document.querySelector(".timer");
+const testWrapper = document.querySelector(".test-wrapper"); // points to the div holding the textbox / testArea
+const testArea = document.querySelector("#test-area"); // points to the textbox
+const originText = document.querySelector("#origin-text p").innerHTML; // points to the text they are supposed to look at and match when typing
+const resetButton = document.querySelector("#reset"); // points to the reset button so we can give it functionality 
+const theTimer = document.querySelector(".timer"); // points to timer "00:00:00" text currently in HTML
 
 var startTime = 0; // start time of timer
 var elapsedTime = 0; // how much time has passed
-var timerId = null; // stops timer
+var timerId = null; // holds the id of a timer can be used to start and stop a timer
 var timerRunning = false; // is the timer running
 
 
@@ -40,14 +40,22 @@ function startTimer() { // starts timer
     if(textEntered == 1 && !timerRunning) { // if they have started typing in the text area AND the timerRunning check is set to false, then... - using timerRunning, because if they hit backspace and ther length goes back to 0, then it would start a new timer each time, you don't want infinit timers
         timerRunning = true; // set the boolean value to true now, because we ARE starting the timer now
         startTime = Date.now(); // starts the timer using date object that is set for this moment
-        timerId = setInterval(runTimer, 10); // sets the timerId (which starts the timer) to the setInterval method that can call runTimer and set a delay, which we have made as 10 milliseconds (the method works in milliseconds)
+        timerId = setInterval(runTimer, 10); // sets the timerId to the setInterval() method (which starts the timer and gives back an id that timerId stores / holds) that causes repeated calls to the runTimer() function with a delay, which we have made to be 10 milliseconds (the method works in milliseconds and 10 ms is a hundredth of a second, which is the lowest value in our timer that shows / is supposed to change / be updated)
     }
 }
-testArea.addEventListener("input", startTimer); // starts startTimer when something actually enters the box
 
 // Reset everything:
 function reset() {
+    clearInterval(timerId); // clear the current timer using clearInterval() method (cancels the timed, repeated action caused by setInterval()) using the timerId as the argument (since that was what held the setInterval() calls) -- this is what prevents infinite timers
+    timerId = null; // setting it back to null to clear it, remember this held the ID returned by setInterval(), once cleared, the timer id is erased and a new one can be entered if you start again
+    startTime = 0; // setting startTime back to 0 = nothing started
+    elapsedTime = 0; // setting the amount of time that has passed back to 0 = no timer has been counting
+    timerRunning = false; // the timer is no longer / not runnning
 
+    testArea.value = ""; // clear out the textbox, length is now = 0
+    theTimer.innerHTML = "00:00:00"; // resets timer text to beginning / as though never started
 }
 
 // Event listeners for keyboard input and the reset button:
+testArea.addEventListener("input", startTimer); // starts startTimer() when something actually enters the box
+resetButton.addEventListener("click", reset); // resets the timer when the reset button is clicked
