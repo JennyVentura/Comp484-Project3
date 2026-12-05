@@ -1,6 +1,6 @@
 # Project 3
 
-Project for understanding JavaScript objects, functions, event handling, DOM manipulation, and data persistence.
+Project for understanding JavaScript objects, functions, event handling, DOM manipulation, and data persistence via a timed typing test app.
 
 ## 🚀 Live Demo
 
