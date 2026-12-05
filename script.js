@@ -1,6 +1,6 @@
 const testWrapper = document.querySelector(".test-wrapper"); // points to the div holding the textbox / testArea
 const testArea = document.querySelector("#test-area"); // points to the textbox
-const originText = document.querySelector("#origin-text p").innerHTML; // points to the text they are supposed to look at and match when typing
+const originText = document.querySelector("#origin-text p"); // points to the element that holds the text they are supposed to look at and match when typing -- had to get rid of .innerHTML here for the shuffle
 const resetButton = document.querySelector("#reset"); // points to the reset button so we can give it functionality 
 const theTimer = document.querySelector(".timer"); // points to timer "00:00:00" text currently in HTML
 
@@ -8,6 +8,27 @@ var startTime = 0; // start time of timer
 var elapsedTime = 0; // how much time has passed
 var timerId = null; // holds the id of a timer can be used to start and stop a timer
 var timerRunning = false; // is the timer running
+
+const fiveTextParagraphs = [
+    "After the end of the Outside world, the Plain folk survived. At the time, I didn\'t know that the end of Outside had happened. None of us really did. We knew that something was wrong, of course. That knowledge trickled in slowly, like a leak in a roof. The signs accumulated, and the there was no denying the dark stain spreading over the pale ceiling of our world. - The Hallowed Ones by Laura Bickle, chapter 1 page 1, 2012",
+    //"\"That\'s what I wanted to ask you. You were in perfect health, so how did you suddenly come down with a high fever? I know that with the Immortal Alliance Conference approaching, you\'ve been training your disciples and are anxious to see results. But with Cang Qiong Mountain being such a well-established and renowned sect, even if one of our own didn\'t attend this time, no one would dare question us. Why concern yourself with empty words?\" - Scum Villain's Self-Saving System by Mo Xiang Tong Xiu, vol 1 chapter 1, page 10, 2014",
+    // OR
+    "Shen Qingqiu was an easy going person... since he\'d already kicked the bucket in his orginal world, he figured he might as well try making it work here. He\'d arrived in a cultivation setting, received a body with decent martial ability and swordsmanship for free, and was also part of a famous righteous sect. If he wanted to stand out, he could stand out, and if he wanted to lie low, he could hole up on Cang Qiong Mountain Sect's Qing Jing Peak and be a recluse. What was there to complain about? - Scum Villain's Self-Saving System by Mo Xiang Tong Xiu, vol 1 chapter 1, page 25, 2014",
+    "\"Rejoice, Wei Wuxian is dead!\" It hadn\'t been a day since the Siege of the Burial Mounds, and the news had already flown accross the entire cultivation world as if it had sprouted wings. The speed was only comparable to how fast the flames of war had spread back then, if not faster. Suddenly everyone, whether they were prominant clans or rogue cultivators, was discussing this operation of vanquishment that had been led by the four great clans and attended by hundreds of sects both big and small. \"Fantastic, fantastic indeed! Who was the hero who killed the Yiling Patriarch?\" \"Who else could it be? Ain\'t it his shidi, the little sect leader Jiang Cheng? The four major clans fronted the attack: the Jiang Clan of Yunmeng, the Jin Clan of Lanling, the Lan Clan of Gusu, and the Nie Clan of Qinghe.\" - GrandMaster of Demonic Cultivation by Mo Xiang Tong Xiu, vol 1 chapter 1, Page 1, 2015",
+    "No one in the SPIRITUAL communication array paid any attention to Xie Lian\'s urgent announcement. The chatter in the general array was deafening-it seemed something huge had happened. - Heaven Official\'s Blessing by Mo Xiang Tong Xiu, vol 5 chapter 73, page 1, 2017",
+    "Sally sold sea shells by the sea shore and Peter Piper picked a peck of pickled peppers, but this text is a little difficult to type. Which witch is which? if you don\'t know which it\'s best to quit while you\'re ahead. But quit, quite, and quiet are all very similar too. Well, that\'s it."
+]; // array of 5 text paragraphs that we will cycle through for the user to copy and type out
+
+let originTexts = originText.innerHTML; // variable that can change so we can change the texts around -- with an s at end because plural now
+
+
+// Shuffle the texts
+function shuffleTexts() {
+    let randomText = Math.floor(Math.random() * fiveTextParagraphs.length); // using math.random() method and multiplying by the length of the array so that it will pick a random index each time, the floor function gets rid of the decimals
+
+    originTexts = fiveTextParagraphs[randomText]; // random paragraph gets picked and is stored in the variable that will be used to change the text
+    originText.innerHTML = originTexts; // changing the text to the selected paragraph
+}
 
 
 // Add leading zero to numbers 9 or below (purely for aesthetics):
@@ -32,9 +53,9 @@ function runTimer() { // actual running / updating of the timer
 // Match the text entered with the provided text on the page:
 function matchText() {
     let textEntered = testArea.value; // any text entered into the testArea is stored here
-    let spellCheckAndMatch = originText.substring(0, textEntered.length); // checks that each letter is correct (from 0 to the length entered if it matches the originText)
+    let spellCheckAndMatch = originTexts.substring(0, textEntered.length); // checks that each letter is correct (from 0 to the length entered if it matches the originText)
 
-    if(textEntered == originText) { // it's all done / you win!
+    if(textEntered == originTexts) { // it's all done / you win!
         clearInterval(timerId); // clear it because done
         testWrapper.style.borderColor = "green"; // change the border to green because you won
         testArea.disabled = true; // user can no longer type in the textbox / testArea after winning
@@ -50,6 +71,7 @@ function matchText() {
 // Start the timer:
 function startTimer() { // starts timer
     let textEntered = testArea.value.length; // the testArea, which is the box, take the value inside, then take length of that value -- other ways to do this I found could be making this a boolean instead or only checking if timeRunning was false
+
     if(textEntered == 1 && !timerRunning) { // if they have started typing in the text area AND the timerRunning check is set to false, then... - using timerRunning, because if they hit backspace and ther length goes back to 0, then it would start a new timer each time, you don't want infinit timers
         timerRunning = true; // set the boolean value to true now, because we ARE starting the timer now
         startTime = Date.now(); // starts the timer using date object that is set for this moment
@@ -70,7 +92,11 @@ function reset() {
     theTimer.innerHTML = "00:00:00"; // resets timer text to beginning / as though never started
 
     testWrapper.style.borderColor = "grey"; // return the border back to it's original color
+
+    shuffleTexts(); // call shuffle method to change the text so next time it's something else
 }
+
+shuffleTexts(); // so that when they first click on site or refresh, it won't always start with the same paragraph
 
 // Event listeners for keyboard input and the reset button:
 testArea.addEventListener("input", startTimer); // starts startTimer() when something actually enters the box
