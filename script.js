@@ -3,12 +3,16 @@ const testArea = document.querySelector("#test-area"); // points to the textbox
 const originText = document.querySelector("#origin-text p"); // points to the element that holds the text they are supposed to look at and match when typing -- had to get rid of .innerHTML here for the shuffle
 const resetButton = document.querySelector("#reset"); // points to the reset button so we can give it functionality 
 const wpmDisplay = document.querySelector("#wpm"); // points to the wpm paragraph in the HTML
+const errorDisplay = document.querySelector("#errors"); // points to the error display in the HTML
 const theTimer = document.querySelector(".timer"); // points to timer "00:00:00" text currently in HTML
 
 var startTime = 0; // start time of timer
 var elapsedTime = 0; // how much time has passed
 var timerId = null; // holds the id of a timer can be used to start and stop a timer
 var timerRunning = false; // is the timer running
+
+var errorCount = 0; // counts erros
+var previousLength = 0; // so backspaces won't count as errors
 
 const fiveTextParagraphs = [
     "After the end of the Outside world, the Plain folk survived. At the time, I didn\'t know that the end of Outside had happened. None of us really did. We knew that something was wrong, of course. That knowledge trickled in slowly, like a leak in a roof. The signs accumulated, and the there was no denying the dark stain spreading over the pale ceiling of our world. - The Hallowed Ones by Laura Bickle, chapter 1 page 1, 2012",
@@ -21,7 +25,6 @@ const fiveTextParagraphs = [
 ]; // array of 5 text paragraphs that we will cycle through for the user to copy and type out
 
 let originTexts = originText.innerHTML; // variable that can change so we can change the texts around -- with an s at end because plural now
-
 
 // Shuffle the texts
 function shuffleTexts() {
@@ -76,7 +79,13 @@ function matchText() {
             testWrapper.style.borderColor = "blue"; // as typing, if correct so far, border color will be blue
         } else { // testEntered is wrong / incorrect / doesn't match
             testWrapper.style.borderColor = "red"; // if the test doesn't match originText, border color will turn red
+
+            if(textEntered.length > previousLength) { // goes in here because text was wrong = if the textEntered is greater than the previous length (so backspace doesn't affect it)...
+                errorCount++; // increment errorCount by 1
+                errorDisplay.innerHTML = errorCount; // error siplay changes / updates / gets modified
+            }
         }
+        previousLength = textEntered.length; // so backspaces don't count as errors, it will = as same amount as the text entered 
     }
 }
 
@@ -99,6 +108,9 @@ function reset() {
     elapsedTime = 0; // setting the amount of time that has passed back to 0 = no timer has been counting
     timerRunning = false; // the timer is no longer / not runnning
 
+    errorCount = 0; // error count returns to zero during of reset
+    previousLength = 0; // previousLength also returns to zero because there is nothing in the textbox now
+    errorDisplay.innerHTML = "0"; // reset the error display back to 0
     wpmDisplay.innerHTML = "0"; // reset wpm display back to 0
 
     testArea.value = ""; // clear out the textbox, length is now = 0
