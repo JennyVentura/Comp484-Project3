@@ -31,7 +31,20 @@ function runTimer() { // actual running / updating of the timer
 
 // Match the text entered with the provided text on the page:
 function matchText() {
+    let textEntered = testArea.value; // any text entered into the testArea is stored here
+    let spellCheckAndMatch = originText.substring(0, textEntered.length); // checks that each letter is correct (from 0 to the length entered if it matches the originText)
 
+    if(textEntered == originText) { // it's all done / you win!
+        clearInterval(timerId); // clear it because done
+        testWrapper.style.borderColor = "green"; // change the border to green because you won
+        testArea.disabled = true; // user can no longer type in the textbox / testArea after winning
+    } else { // not done yet or failed / failing -- could have made this an else-if and else instead
+        if(textEntered == spellCheckAndMatch) { // if the text entered matches the originText so far
+            testWrapper.style.borderColor = "blue"; // as typing, if correct so far, border color will be blue
+        } else { // testEntered is wrong / incorrect / doesn't match
+            testWrapper.style.borderColor = "red"; // if the test doesn't match originText, border color will turn red
+        }
+    }
 }
 
 // Start the timer:
@@ -53,9 +66,13 @@ function reset() {
     timerRunning = false; // the timer is no longer / not runnning
 
     testArea.value = ""; // clear out the textbox, length is now = 0
+    testArea.disabled = false; // unlocks textbox / testArea so user can start typing again to start again
     theTimer.innerHTML = "00:00:00"; // resets timer text to beginning / as though never started
+
+    testWrapper.style.borderColor = "grey"; // return the border back to it's original color
 }
 
 // Event listeners for keyboard input and the reset button:
 testArea.addEventListener("input", startTimer); // starts startTimer() when something actually enters the box
+testArea.addEventListener("keyup", matchText); // starts to check the text that comes into the textBox to see if it's correct or not
 resetButton.addEventListener("click", reset); // resets the timer when the reset button is clicked
